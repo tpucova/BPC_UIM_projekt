@@ -9,21 +9,23 @@ Spuštění:
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 
 from utils import matice_zamen, mcc
 
-# Adresář odevzdaného řešení; cesty skládejte relativně k němu.
+
 SLOZKA = Path(__file__).resolve().parent
 
-# Cesta k testovacímu souboru. Při testování ji vyučující přepíše.
+
 DATA_PATH = SLOZKA / "data" / "train.csv"
+MODEL_PATH = SLOZKA / "models" / "model.joblib"
 
 
 def nacti_model():
     """Načte uložený natrénovaný model (a naučené předzpracování) ze složky models/."""
-    raise NotImplementedError("Doplňte načtení modelu.")
+    return joblib.load(MODEL_PATH) #rozbalení souboru
 
 
 def predzpracuj(x: pd.DataFrame):
@@ -31,12 +33,13 @@ def predzpracuj(x: pd.DataFrame):
 
     Používá jen parametry naučené na trénovacích datech; počet a pořadí řádků se nemění.
     """
-    raise NotImplementedError("Doplňte předzpracování.")
+    return x.copy() #vytvoření kopie tabulky dat
 
 
 def predikuj(model, x) -> np.ndarray:
     """Vrátí predikce 0/1 pro každý řádek x."""
-    raise NotImplementedError("Doplňte predikci.")
+    return model.predict(x) #testování dat přes model
+
 
 
 def main() -> None:
@@ -44,7 +47,7 @@ def main() -> None:
     cesta = sys.argv[1] if len(sys.argv) > 1 else DATA_PATH
     data = pd.read_csv(cesta)
     y = data["target"].to_numpy(dtype=int)
-    x = data.drop(columns=["target"])  # target nesmí vstupovat do predikce
+    x = data.drop(columns=["target"])
 
     model = nacti_model()
     x = predzpracuj(x)
