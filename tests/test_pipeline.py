@@ -32,6 +32,8 @@ def test_predzpracovani_zachova_radky_a_prida_priznaky(): #testování, že se p
     X_out = uprava.fit_transform(X)
 
     assert len(X_out) == len(X)
+    assert "doba_sledovani" not in X_out.columns
+    assert "sledovani_na_vek" not in X_out.columns
     assert "kreatinin_ef_pomer" in X_out.columns
     assert "pocet_komorbidit" in X_out.columns
 
