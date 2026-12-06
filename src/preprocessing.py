@@ -22,7 +22,6 @@ class PredzpracovaniPriznaku(BaseEstimator, TransformerMixin):
         if "doba_sledovani" in self.sloupce:
             self.sloupce.remove("doba_sledovani")
 
-        self.meze = {}
         if self.orezat_extremy:   #meze počítáme jen když je ořezávání zapnuté
             for col in self.sloupce:
                 if X_df[col].nunique(dropna=True) > 2: #pokud jsou ve sloupci pouze 2 hodnoty (je binární), přaskakuje sloupec, protože nemá smysl jej ořezávat
@@ -42,9 +41,7 @@ class PredzpracovaniPriznaku(BaseEstimator, TransformerMixin):
         #přidání  nových sloupců do tabulky, jedná se o odvozené klinické příznaky
         X_out["kreatinin_ef_pomer"] = X_out["kreatinin_serum"] / (X_out["ejekcni_frakce"] + 1e-5) #snížená ejekční frakce společně se zvýšeným keratininem může značit kardiorenální syndrom
         X_out["vek_x_kreatinin"] = X_out["vek"] * X_out["kreatinin_serum"] #zvýšený kreatinin s věkem znamená vyšší riziko
-        X_out["pocet_komorbidit"] = (
-            X_out["anemie"] + X_out["diabetes"] + X_out["hypertenze"] + X_out["koureni"]
-        ) #nabývá hodnot 0 až 4
+        X_out["pocet_komorbidit"] = (X_out[["anemie", "diabetes", "hypertenze", "koureni"]].sum(axis=1, min_count=1)) # nabývá hodnot 0 až 4, ignoruje jednotlivé NaN
 
         for col in ["cpk", "kreatinin_serum", "kreatinin_ef_pomer"]: #logaritmizace zešikmených hodnot
             if col in X_out.columns:
